@@ -1,0 +1,1173 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  /* Motion curves, shared by every animation so the whole site eases alike.
+     expo  — the workhorse: fast out of the gate, long glide to rest.
+     back  — a 2% overshoot, for things that should feel physical.
+     soft  — gentler, for large surfaces where overshoot reads as wobble. */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-back: cubic-bezier(0.22, 1.18, 0.36, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'Lato', system-ui, sans-serif;
+  margin: 0;
+  min-width: 320px;
+  background: #ffffff;
+  color: #191C1E;
+}
+
+#root {
+  width: 100%;
+}
+
+h1, h2, h3, .brand-font {
+  font-family: 'Outfit', system-ui, sans-serif;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+}
+
+.serif-italic {
+  font-family: 'Lato', system-ui, sans-serif;
+  font-style: italic;
+}
+
+.serif-bold {
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 700;
+}
+
+/* Warm paper ground for the research workspace — pairs with the gold accent
+   and reads as a document surface rather than a cool app chrome. */
+.surface-parchment {
+  background-color: #fbfaf7;
+  background-image:
+    radial-gradient(58% 44% at 78% 8%, rgba(233, 193, 118, 0.10) 0%, rgba(251, 250, 247, 0) 72%),
+    radial-gradient(48% 40% at 4% 88%, rgba(13, 28, 50, 0.05) 0%, rgba(251, 250, 247, 0) 70%);
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(24px);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes retrievalProgress {
+  0% {
+    left: -35%;
+    width: 35%;
+  }
+  50% {
+    left: 25%;
+    width: 60%;
+  }
+  100% {
+    left: 100%;
+    width: 35%;
+  }
+}
+
+.animate-retrieval-bar {
+  animation: retrievalProgress 1.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* The typing effect (lib/typing.js): a caret after the text being written. */
+.typing-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.7;
+  animation: caretBlink 0.9s steps(1) infinite;
+}
+
+@keyframes caretBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* "Fetching..." / "Analyzing...": the three dots rise in turn. */
+.loading-dots span {
+  display: inline-block;
+  animation: dotRise 1.2s ease-in-out infinite;
+}
+
+.loading-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.loading-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes dotRise {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.chat-input-form,
+.chat-input-form textarea {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+
+/* ==========================================================================
+   Motion primitives — transform/opacity only, GPU-friendly.
+   Focus is the brand blue #0085ff.
+   ========================================================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  /* `clip` instead of `hidden` so the sticky header keeps working */
+  overflow-x: clip;
+}
+
+/* Scroll-triggered reveal (driven by the shared <Reveal> component).
+   Elements do not merely slide in: they come INTO FOCUS. The blur resolving
+   to zero alongside a small rise and scale reads as depth of field, which is
+   what separates a considered entrance from a sliding div. Only opacity,
+   transform and filter animate, so the compositor does all the work. */
+.reveal {
+  opacity: 0;
+  will-change: opacity, transform, filter;
+  transition:
+    opacity 820ms var(--ease-expo),
+    transform 820ms var(--ease-back),
+    filter 620ms var(--ease-soft),
+    clip-path 900ms var(--ease-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* The default: rise, settle, and sharpen. */
+.reveal[data-reveal='up'] {
+  transform: translate3d(0, 30px, 0) scale(0.985);
+  filter: blur(7px);
+}
+
+/* A longer, heavier entrance for a section's lead element. */
+.reveal[data-reveal='rise'] {
+  transform: translate3d(0, 52px, 0) scale(0.97);
+  filter: blur(11px);
+}
+
+.reveal[data-reveal='left'] {
+  transform: translate3d(-36px, 0, 0) scale(0.99);
+  filter: blur(6px);
+}
+
+.reveal[data-reveal='right'] {
+  transform: translate3d(36px, 0, 0) scale(0.99);
+  filter: blur(6px);
+}
+
+/* Grows into place — for cards, figures and anything in a grid. */
+.reveal[data-reveal='scale'] {
+  transform: scale(0.93);
+  filter: blur(9px);
+}
+
+/* Cards that should feel like objects: a touch of perspective as they land. */
+.reveal[data-reveal='tilt'] {
+  transform: perspective(1200px) rotateX(7deg) translate3d(0, 34px, 0);
+  transform-origin: 50% 100%;
+  filter: blur(8px);
+}
+
+/* Text wiped upward from behind its own baseline — for headlines. */
+.reveal[data-reveal='mask'] {
+  clip-path: inset(105% 0 0 0);
+  transform: translate3d(0, 14px, 0);
+  filter: none;
+}
+
+.reveal[data-reveal='fade'] {
+  transform: none;
+  filter: blur(5px);
+}
+
+/* Shorter travel and no blur on small screens: less work for weaker GPUs,
+   and large blurs look like a rendering fault on a phone.
+   Declared BEFORE .reveal.is-visible so .is-visible always wins on reveal. */
+@media (max-width: 767px) {
+  .reveal[data-reveal='up'],
+  .reveal[data-reveal='rise'],
+  .reveal[data-reveal='left'],
+  .reveal[data-reveal='right'],
+  .reveal[data-reveal='tilt'] {
+    transform: translate3d(0, 18px, 0);
+    filter: none;
+  }
+
+  .reveal[data-reveal='scale'] {
+    transform: scale(0.97);
+    filter: none;
+  }
+
+  .reveal[data-reveal='fade'] {
+    filter: none;
+  }
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  clip-path: inset(0 0 0 0);
+  /* Release the compositor hint once the element has arrived. */
+  will-change: auto;
+}
+
+/* Children of a staggered group inherit their position in the queue, so a
+   grid cascades instead of appearing as one block. */
+.reveal-group > * {
+  --reveal-delay: calc(var(--i, 0) * var(--stagger, 90ms));
+}
+
+/* On-load entrance for above-the-fold content */
+@keyframes riseIn {
+  from { opacity: 0; transform: translate3d(0, 26px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+.rise-in {
+  animation: riseIn 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes imageReveal {
+  from { opacity: 0; transform: scale(1.04); }
+  to   { opacity: 1; transform: none; }
+}
+
+.image-reveal {
+  animation: imageReveal 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Card lift — used by feature/pricing/stat cards */
+.lift {
+  transition:
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 300ms ease;
+  will-change: transform;
+}
+
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* Visible focus for keyboard users, in brand gold */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid #0085ff;
+  outline-offset: 3px;
+}
+
+/* Skip link — only visible while focused */
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 1rem;
+  z-index: 100;
+  transform: translateY(-150%);
+  background: #111827;
+  color: #ffffff;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: transform 200ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0.75rem);
+}
+
+/* Respect the user's motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Nothing may be left blurred or clipped when motion is turned off. */
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+    transition-delay: 0ms !important;
+  }
+
+  .lift:hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Brand surfaces and motion, matched to the AI Resume Lab reference:
+   white and soft-blue grounds, the 135deg blue-to-violet gradient, generous
+   radii, and a blue glow on primary actions. Transform/opacity only; every
+   effect has a reduced-motion resting state at the bottom of this file.
+   ========================================================================== */
+
+/* Page ground: white with a blue bloom top-right, as on the reference hero. */
+.ground-light {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(58% 46% at 84% 0%, rgba(0, 133, 255, 0.13) 0%, rgba(255, 255, 255, 0) 68%),
+    radial-gradient(46% 40% at 4% 96%, rgba(36, 0, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+/* Tinted band used to separate alternating sections. */
+.ground-tint {
+  background-color: #f5faff;
+  background-image: linear-gradient(180deg, rgba(0, 133, 255, 0.07) 0%, rgba(245, 250, 255, 0) 42%);
+}
+
+/* The reference's signature fill: blue through deep blue into violet. */
+.grad-brand {
+  background-image: linear-gradient(135deg, #0085ff 0%, #0050cc 50%, #2400ff 100%);
+}
+
+/* Primary action fill. Starts at brand-600 rather than brand-500 so white
+   label text clears 4.5:1 at the light end; visually near-identical. */
+.grad-btn {
+  background-image: linear-gradient(135deg, #0074e4 0%, #0050cc 52%, #2400ff 100%);
+}
+.grad-btn:hover {
+  background-image: linear-gradient(135deg, #0065c7 0%, #003d99 52%, #1f00e0 100%);
+}
+
+.grad-brand-soft {
+  background-image: linear-gradient(135deg, rgba(0, 133, 255, 0.10) 0%, rgba(36, 0, 255, 0.08) 100%);
+}
+
+/* Gradient headline text. */
+.grad-text {
+  background-image: linear-gradient(98deg, #0085ff 0%, #0050cc 48%, #2400ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* A blue line that travels round a card's border while it is hovered.
+   A conic gradient (mostly transparent, one bright blue-to-cyan segment) is
+   masked down to a 2px ring and its start angle is animated, so the bright
+   segment runs along the rounded border. @property makes the angle
+   animatable; a browser without it shows the line standing still. */
+@property --trace-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* :where() keeps this at zero specificity, so a card's own position (sticky,
+   absolute) still wins; the line only needs the card to be positioned. */
+:where(.border-trace) {
+  position: relative;
+}
+.border-trace::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--trace-angle),
+    transparent 0deg,
+    transparent 210deg,
+    rgba(0, 133, 255, 0.18) 250deg,
+    #0085ff 315deg,
+    #22d3ee 350deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+
+@keyframes border-trace {
+  to {
+    --trace-angle: 360deg;
+  }
+}
+
+@media (hover: hover) {
+  .border-trace:hover::after {
+    opacity: 1;
+    animation: border-trace 2.8s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .border-trace:hover::after {
+    animation: none;
+  }
+}
+
+/* Gradient hairline border on a rounded card, without a wrapper element. */
+.ring-grad {
+  position: relative;
+}
+.ring-grad::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(0, 133, 255, 0.55), rgba(36, 0, 255, 0.30));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Card lift, used on every feature and pricing panel. */
+.lift-card {
+  transition:
+    transform 420ms var(--ease-back),
+    box-shadow 420ms var(--ease-expo),
+    border-color 300ms ease;
+}
+@media (hover: hover) {
+  /* Rising AND growing a hair reads as moving toward the reader, where a
+     bare translate reads as sliding up a wall. */
+  .lift-card:hover {
+    transform: translateY(-7px) scale(1.012);
+  }
+}
+
+/* On-load entrance for above-the-fold content; --i queues siblings. */
+@keyframes popIn {
+  from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+.pop-in {
+  animation: popIn 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms + var(--base, 0ms));
+}
+
+/* Slow float on the decorative hero panels. */
+@keyframes floatY {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -12px, 0); }
+}
+.float-y { animation: floatY 7s ease-in-out infinite; }
+.float-y-slow { animation: floatY 10s ease-in-out infinite; }
+
+/* Pulsing ring behind the hero badge. */
+@keyframes haloPulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50%      { opacity: 0.15; transform: scale(1.12); }
+}
+.halo { animation: haloPulse 4.5s ease-in-out infinite; }
+
+/* Marquee for the logo/assurance strip. */
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+.marquee-track {
+  animation: marquee 34s linear infinite;
+  width: max-content;
+}
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+@media (hover: hover) {
+  .marquee-mask:hover .marquee-track { animation-play-state: paused; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .float-y,
+  .float-y-slow,
+  .halo,
+  .marquee-track {
+    animation: none !important;
+  }
+
+  .lift-card:hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Photographic treatments.
+
+   The archive's photographs are warm — brass, oak, red buckram — and the
+   brand is cool blue into violet. Left untreated they fight. Everything
+   below exists to resolve that: a wash that tints them toward the brand, a
+   settle that hides the decode, and crops that hold the right part of the
+   frame. Transform/opacity only; resting states at the foot of the file.
+   ========================================================================== */
+
+/* The reserved box. The ground is the brand's palest blue rather than grey,
+   so the gap before a photograph decodes reads as part of the page. */
+.media-frame {
+  background-color: #e0f0ff;
+  background-image: linear-gradient(135deg, #e0f0ff 0%, #f5faff 52%, #eae4d8 100%);
+  isolation: isolate;
+}
+
+/* The settle. A photograph arrives slightly over-scaled and dimmed, then
+   comes to rest — so a slow connection reads as a deliberate entrance
+   rather than a flash of raw JPEG. */
+.media-img--out {
+  opacity: 0;
+  transform: scale(1.06);
+}
+
+.media-img--in {
+  opacity: 1;
+  transform: none;
+}
+
+.media-img--out,
+.media-img--in {
+  transition:
+    opacity 900ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Slow push-in when the card around the photograph is hovered. The scale sits
+   on top of the settle's transition, so it inherits the same easing. */
+.media-zoom {
+  will-change: transform;
+}
+
+@media (hover: hover) {
+  .group:hover .media-zoom.media-img--in {
+    transform: scale(1.07);
+  }
+}
+
+/* Standing Ken Burns drift, for the full-bleed bands that hold still long
+   enough for a static photograph to go dead. Deliberately small — 3% over
+   twenty-two seconds is felt rather than seen. */
+@keyframes mediaDrift {
+  0%   { transform: scale(1.03) translate3d(0, 0, 0); }
+  50%  { transform: scale(1.07) translate3d(-1.2%, -1.4%, 0); }
+  100% { transform: scale(1.03) translate3d(0, 0, 0); }
+}
+
+.media-drift.media-img--in {
+  animation: mediaDrift 22s ease-in-out infinite;
+}
+
+/* Ruled hairlines over a photograph — the ghost of a printed page. Used on
+   the full-bleed bands to key the imagery back to the law report. */
+.media-rule {
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.055) 0px,
+    rgba(255, 255, 255, 0.055) 1px,
+    transparent 1px,
+    transparent 7px
+  );
+  mix-blend-mode: overlay;
+}
+
+/* The masthead plate. Nearly square on a phone, where a 21:9 letterbox is
+   only about 160px tall and reads as a stripe; widening as the column does. */
+.media-plate {
+  aspect-ratio: 16 / 11;
+}
+
+@media (min-width: 640px) {
+  .media-plate { aspect-ratio: 2 / 1; }
+}
+
+@media (min-width: 1024px) {
+  .media-plate { aspect-ratio: 21 / 9; }
+}
+
+/* Gradient hairline around a photographic frame, matching .ring-grad but
+   tuned brighter so it survives being laid over a dark image. */
+.ring-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.55), rgba(0, 133, 255, 0.35) 55%, rgba(36, 0, 255, 0.25));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* A light sweep that crosses a card once on hover. Pure transform, and the
+   overflow clip is the card's own, so nothing escapes the radius. */
+.sheen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.26) 50%,
+    transparent 62%
+  );
+  transform: translate3d(-120%, 0, 0);
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .group:hover .sheen::before,
+  .sheen:hover::before {
+    transform: translate3d(120%, 0, 0);
+  }
+}
+
+/* Masked wipe — a frame that uncovers itself from the foot upward as it
+   enters view. Pairs with <Reveal variant="fade"> so the two do not fight
+   over the same transform. */
+.clip-up {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.is-visible .clip-up,
+.clip-up.is-visible {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Slight 3D settle on a photographic card, in place of the flat lift used on
+   text cards — a photograph has depth to trade on, so it gets perspective. */
+.tilt {
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 520ms ease;
+  transform-style: preserve-3d;
+}
+
+@media (hover: hover) {
+  .tilt:hover {
+    transform: perspective(1100px) rotateX(2.2deg) rotateY(-2.6deg) translate3d(0, -6px, 0);
+  }
+}
+
+/* Vertical marquee, for the standing column of authorities beside a photo. */
+@keyframes marqueeY {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -50%, 0); }
+}
+
+.marquee-track-y {
+  animation: marqueeY 30s linear infinite;
+}
+
+.marquee-mask-y {
+  mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+@media (hover: hover) {
+  .marquee-mask-y:hover .marquee-track-y { animation-play-state: paused; }
+}
+
+/* Resting states. A photograph must still arrive, so the settle collapses to
+   "already visible" rather than being left mid-transition. */
+@media (prefers-reduced-motion: reduce) {
+  .media-img--out,
+  .media-img--in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .media-drift.media-img--in,
+  .marquee-track-y {
+    animation: none !important;
+  }
+
+  .group:hover .media-zoom.media-img--in,
+  .tilt:hover {
+    transform: none !important;
+  }
+
+  .clip-up {
+    clip-path: none !important;
+    transition: none !important;
+  }
+
+  .sheen::before {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Pricing Cards Deck Fan & Individual Hover Animation
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .pricing-deck {
+    perspective: 1400px;
+    transform-style: preserve-3d;
+  }
+
+  .pricing-card {
+    transition:
+      transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 420ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 280ms ease,
+      filter 280ms ease;
+    will-change: transform, box-shadow;
+  }
+
+  /* Left card (Free / Student):
+     At rest: tucked behind middle card with a counter-clockwise tilt
+     On hover: straightens to 0deg, slides out to the left, and pops to the front */
+  .pricing-card-left {
+    transform-origin: bottom center;
+    transform: translate3d(48px, 10px, 0) rotate(-6.5deg) scale(0.975);
+    z-index: 10;
+  }
+  .pricing-card-left:hover {
+    transform: translate3d(-34px, -20px, 0) rotate(0deg) scale(1.04);
+    z-index: 35;
+    box-shadow: 0 28px 60px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(0, 80, 204, 0.25);
+  }
+
+  /* Center card (Most Popular / Advocate):
+     At rest: prominent in front of both side cards
+     On hover: zooms / scales up in place */
+  .pricing-card-center {
+    transform-origin: center center;
+    transform: translate3d(0, -8px, 0) rotate(0deg) scale(1.02);
+    z-index: 20;
+  }
+  .pricing-card-center:hover {
+    transform: translate3d(0, -26px, 0) rotate(0deg) scale(1.06);
+    z-index: 35;
+    box-shadow: 0 36px 72px -14px rgba(0, 80, 204, 0.48);
+  }
+
+  /* Right card (Chambers / On request):
+     At rest: tucked behind middle card with a clockwise tilt
+     On hover: straightens to 0deg, slides out to the right, and pops to the front */
+  .pricing-card-right {
+    transform-origin: bottom center;
+    transform: translate3d(-48px, 10px, 0) rotate(6.5deg) scale(0.975);
+    z-index: 10;
+  }
+  .pricing-card-right:hover {
+    transform: translate3d(34px, -20px, 0) rotate(0deg) scale(1.04);
+    z-index: 35;
+    box-shadow: 0 28px 60px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(0, 80, 204, 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pricing-card,
+  .pricing-card-left,
+  .pricing-card-center,
+  .pricing-card-right {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Organic Floating Card Bubbles ──────────────────────────────────────── */
+@keyframes bubbleDrift1 {
+  0% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  24% {
+    transform: translate3d(55px, -45px, 0) scale(1.09);
+  }
+  48% {
+    transform: translate3d(105px, 20px, 0) scale(0.95);
+  }
+  72% {
+    transform: translate3d(-35px, 50px, 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+}
+
+@keyframes bubbleDrift2 {
+  0% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  20% {
+    transform: translate3d(-60px, 45px, 0) scale(0.93);
+  }
+  50% {
+    transform: translate3d(45px, 75px, 0) scale(1.1);
+  }
+  75% {
+    transform: translate3d(55px, -40px, 0) scale(0.96);
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+}
+
+@keyframes bubbleDrift3 {
+  0% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  28% {
+    transform: translate3d(65px, 55px, 0) scale(1.11);
+  }
+  55% {
+    transform: translate3d(-50px, -45px, 0) scale(0.91);
+  }
+  82% {
+    transform: translate3d(-65px, 30px, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+}
+
+@keyframes bubbleDrift4 {
+  0% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  22% {
+    transform: translate3d(-45px, -60px, 0) scale(1.07);
+  }
+  48% {
+    transform: translate3d(55px, -35px, 0) scale(0.94);
+  }
+  76% {
+    transform: translate3d(35px, 65px, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+}
+
+@keyframes bubbleDrift5 {
+  0% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  30% {
+    transform: translate3d(50px, -65px, 0) scale(1.13);
+  }
+  62% {
+    transform: translate3d(-60px, 35px, 0) scale(0.89);
+  }
+  86% {
+    transform: translate3d(25px, 55px, 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+}
+
+@keyframes bubbleDrift6 {
+  0% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  25% {
+    transform: translate3d(-70px, -30px, 0) scale(1.08);
+  }
+  50% {
+    transform: translate3d(30px, -55px, 0) scale(0.92);
+  }
+  75% {
+    transform: translate3d(60px, 40px, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+}
+
+.bubble-drift-1 {
+  animation: bubbleDrift1 17s ease-in-out infinite;
+}
+.bubble-drift-2 {
+  animation: bubbleDrift2 21s ease-in-out infinite;
+}
+.bubble-drift-3 {
+  animation: bubbleDrift3 25s ease-in-out infinite;
+}
+.bubble-drift-4 {
+  animation: bubbleDrift4 19s ease-in-out infinite;
+}
+.bubble-drift-5 {
+  animation: bubbleDrift5 23s ease-in-out infinite;
+}
+.bubble-drift-6 {
+  animation: bubbleDrift6 27s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble-drift-1,
+  .bubble-drift-2,
+  .bubble-drift-3,
+  .bubble-drift-4,
+  .bubble-drift-5,
+  .bubble-drift-6 {
+    animation: none !important;
+  }
+}
+
+
+/* ── Article body (user/blogs) ──────────────────────────────────────────
+   The blog body is HTML from the admin editor, so it arrives as bare tags
+   with no utility classes to hang styling on. These rules are the contract
+   between what the editor is allowed to produce (see blogs/articleHtml.js)
+   and how it reads on the page. Tailwind's typography plugin is not
+   installed; this is deliberately the smaller, fixed version of it. */
+.blog-prose {
+  font-family: 'Lato', system-ui, sans-serif;
+  color: #374151; /* ash-700 */
+  font-size: 1.0625rem;
+  line-height: 1.85;
+}
+
+.blog-prose > *:first-child {
+  margin-top: 0;
+}
+
+.blog-prose h2,
+.blog-prose h3,
+.blog-prose h4 {
+  font-family: 'Outfit', system-ui, sans-serif;
+  color: #111827; /* ash-900 */
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  /* Headings are jump targets for the contents rail, and the site header is
+     fixed at 76px — without this they land underneath it. */
+  scroll-margin-top: 108px;
+}
+
+.blog-prose h2 {
+  font-size: clamp(1.45rem, 2.6vw, 1.85rem);
+  font-weight: 700;
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+}
+
+.blog-prose h3 {
+  font-size: clamp(1.15rem, 2vw, 1.3rem);
+  font-weight: 700;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.blog-prose h4 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.blog-prose p {
+  margin-bottom: 1.35rem;
+}
+
+.blog-prose ul,
+.blog-prose ol {
+  margin: 0 0 1.5rem;
+  padding-left: 1.5rem;
+}
+
+.blog-prose ul {
+  list-style: disc;
+}
+
+.blog-prose ol {
+  list-style: decimal;
+}
+
+.blog-prose li {
+  margin-bottom: 0.6rem;
+  padding-left: 0.35rem;
+}
+
+.blog-prose li::marker {
+  color: #0074e4; /* brand-600 */
+}
+
+.blog-prose a {
+  color: #0065c7; /* brand-700 */
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blog-prose a:hover {
+  color: #003d99; /* brand-900 */
+}
+
+.blog-prose strong,
+.blog-prose b {
+  font-weight: 700;
+  color: #111827;
+}
+
+.blog-prose blockquote {
+  margin: 0 0 1.5rem;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 3px solid #bae0ff; /* brand-200 */
+  color: #4b5563; /* ash-600 */
+  font-style: italic;
+}
+
+.blog-prose code {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.9em;
+  background: #f1f5f9;
+  border-radius: 0.375rem;
+  padding: 0.15em 0.4em;
+}
+
+.blog-prose pre {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  background: #111827;
+  color: #f1f5f9;
+  border-radius: 0.75rem;
+}
+
+.blog-prose pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+.blog-prose img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.75rem 0;
+  border-radius: 1rem;
+  border: 1px solid #e5e7eb;
+}
+
+.blog-prose figcaption {
+  margin-top: -1rem;
+  margin-bottom: 1.75rem;
+  font-size: 0.8125rem;
+  color: #6b7280;
+  text-align: center;
+}
+
+.blog-prose hr {
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid #e5e7eb;
+}
+
+.blog-prose table {
+  width: 100%;
+  margin: 0 0 1.75rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.blog-prose th,
+.blog-prose td {
+  border: 1px solid #e5e7eb;
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+}
+
+.blog-prose th {
+  background: #f8fafc;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 600;
+  color: #111827;
+}
+
+/* The contents rail scrolls within its card once an article has more
+   sections than fit, so the CTA beneath it stays in view. */
+.toc-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
+}
+
+.toc-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.toc-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.toc-scroll::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 9999px;
+}
+
+.toc-scroll::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
